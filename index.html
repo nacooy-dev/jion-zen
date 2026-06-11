@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>创仕科技 Join·Zen — 为高校定制 AI 工作流</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   Tokens
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg:        #f6f5f0;
+  --bg-warm:   #f0ede5;
+  --surface:   #ffffff;
+  --fg:        #1a1a18;
+  --muted:     #8a8880;
+  --border:    #e2e0d8;
+  --border-light: #eeede8;
+  --accent:    #07c160;
+  --accent-dim: color-mix(in srgb, #07c160 20%, transparent);
+  --accent-hover: #06ad56;
+  --accent-dark: #059050;
+  --accent-glow: rgba(7,193,96,.12);
+  --warm:      #c97d4a;
+  --warm-dim:  color-mix(in srgb, #c97d4a 15%, transparent);
+  --warm-glow: rgba(201,125,74,.1);
+  --ink:       #1a1a18;
+  --deep:      #121820;
+  --deep-2:    #1a2430;
+  --font-display: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;
+  --font-body:    "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --font-mono:    ui-monospace,"SF Mono","JetBrains Mono","PingFang SC",Menlo,monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-14: 56px; --space-16: 64px; --space-20: 80px; --space-24: 96px; --space-28: 112px; --space-32: 128px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px;
+  --ease: cubic-bezier(.25,.1,.25,1);
+  --ease-out: cubic-bezier(0,.55,.45,1);
+  --fast: 200ms;
+  --base: 400ms;
+  --slow: 700ms;
+  --container: 1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font:400 16px/1.7 var(--font-body);color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+
+/* ─── Layout ─── */
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 var(--space-8)}
+.section{padding:var(--space-24) 0;position:relative}
+.section-dark{background:var(--deep);color:#e8e4dc;position:relative;overflow:hidden}
+.section-light{background:var(--bg-warm)}
+.section .label{font:500 12px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)}
+.section .label-accent{color:var(--accent)}
+.section-dark .label{color:rgba(255,255,255,.3)}
+h2{font:700 clamp(26px,4vw,42px)/1.2 var(--font-display);letter-spacing:-.02em;margin-bottom:var(--space-3)}
+h2 .highlight{color:var(--accent)}
+h2 .warm-hl{color:var(--warm)}
+h3{font:600 clamp(20px,2.5vw,28px)/1.3 var(--font-display);letter-spacing:-.01em;margin-bottom:var(--space-3)}
+.section-intro{font:400 17px/1.7 var(--font-body);color:var(--muted);max-width:600px;margin-bottom:var(--space-14)}
+
+/* ─── Nav ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(246,245,240,.88);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);border-bottom:1px solid var(--border);height:64px;transition:border-color var(--fast) var(--ease)}
+nav.scrolled{border-bottom-color:var(--border)}
+nav .container{display:flex;align-items:center;justify-content:space-between;height:100%}
+.nav-logo{font:700 20px/1 var(--font-display);letter-spacing:-.03em;color:var(--fg);display:flex;align-items:center;gap:10px}
+.nav-logo .logo-mark{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--font-display);color:#fff}
+.nav-links{display:flex;gap:var(--space-1);list-style:none}
+.nav-links a{font:500 13px/1 var(--font-body);color:var(--muted);padding:8px 14px;border-radius:var(--radius-md);transition:all var(--fast) var(--ease)}
+.nav-links a:hover{color:var(--fg);background:rgba(0,0,0,.03)}
+.nav-links a.active{color:var(--accent);background:var(--accent-dim)}
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:8px;flex-direction:column;gap:5px}
+.nav-toggle span{display:block;width:22px;height:2px;background:var(--fg);border-radius:2px;transition:all var(--fast) var(--ease)}
+.scroll-progress{position:absolute;bottom:-1px;left:0;height:2px;background:var(--accent);transition:width .1s linear;width:0}
+
+/* ─── Hero ─── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:64px}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .g-1{position:absolute;top:-30%;right:-5%;width:70%;height:90%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%);pointer-events:none}
+.hero-bg .g-2{position:absolute;bottom:-20%;left:-10%;width:50%;height:70%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--warm) 7%,transparent),transparent 70%);pointer-events:none}
+.hero-flow{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.4}
+.hero-flow svg{width:100%;height:100%}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) .5px,transparent .5px),linear-gradient(90deg,var(--border) .5px,transparent .5px);background-size:64px 64px;opacity:.3;pointer-events:none;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,black 20%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,black 20%,transparent 70%)}
+.hero .container{position:relative;z-index:1;padding:var(--space-12) var(--space-12)}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--font-mono);letter-spacing:.12em;color:var(--accent);border:1px solid var(--accent-dim);border-radius:999px;padding:7px 18px;margin-bottom:var(--space-8);opacity:0;animation:fade-in .6s var(--ease) .2s forwards}
+.hero h1{opacity:0;animation:fade-up .7s var(--ease-out) .35s forwards}
+.hero h1 .t1{font:700 clamp(36px,5.5vw,72px)/1.1 var(--font-display);letter-spacing:-.03em;display:block;margin-bottom:var(--space-2)}
+.hero h1 .t1 .accent{color:var(--accent)}
+.hero h1 .t2{font:400 clamp(18px,2.8vw,36px)/1.3 var(--font-body);letter-spacing:-.01em;display:block;color:var(--muted);margin-top:var(--space-4)}
+.hero h1 .t2 .warm{color:var(--warm)}
+.hero h1 .t2 .green{color:var(--accent)}
+.hero-desc{opacity:0;animation:fade-up .7s var(--ease-out) .5s forwards;font:400 17px/1.7 var(--font-body);color:var(--muted);max-width:560px;margin-bottom:var(--space-8)}
+.hero-actions{opacity:0;animation:fade-up .7s var(--ease-out) .65s forwards;display:flex;gap:var(--space-4);flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:var(--radius-md);font:500 15px/1 var(--font-body);border:none;cursor:pointer;transition:all var(--fast) var(--ease);position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity var(--fast) var(--ease)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(7,193,96,.3)}
+.btn-outline{background:transparent;color:var(--fg);border:1.5px solid var(--border)}
+.btn-outline:hover{border-color:var(--fg);background:rgba(0,0,0,.02);transform:translateY(-1px)}
+.btn-ghost{color:var(--muted);padding:14px 8px}
+.btn-ghost:hover{color:var(--fg)}
+.btn .arrow{display:inline-block;transition:transform var(--fast) var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+.hero-scroll{position:absolute;bottom:var(--space-10);left:50%;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font:400 11px/1 var(--font-mono);letter-spacing:.18em;opacity:0;animation:fade-in .8s var(--ease) 1.2s forwards}
+.hero-scroll .mouse{width:22px;height:34px;border-radius:12px;border:1.5px solid var(--muted);display:flex;justify-content:center;padding-top:8px}
+.hero-scroll .mouse .dot{width:3px;height:3px;border-radius:50%;background:var(--muted);animation:scroll-dot 2s var(--ease) infinite}
+@keyframes scroll-dot{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(12px)}}
+
+@keyframes fade-in{to{opacity:1}}
+@keyframes fade-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── Flow Ribbon SVG Animation ─── */
+.flow-ribbon{position:absolute;pointer-events:none;z-index:0}
+@keyframes ribbon-drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(2%,-2%) scale(1.02)}}
+
+/* ─── Philosophy ─── */
+.philo-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-16);align-items:center}
+.philo-text .philo-quote{font:400 19px/1.8 var(--font-body);color:var(--muted);border-left:3px solid var(--accent);padding-left:var(--space-6);margin-top:var(--space-8)}
+.philo-text .philo-quote strong{color:var(--fg)}
+.philo-visual{position:relative;aspect-ratio:16/9;border-radius:var(--radius-xl);overflow:hidden;background:var(--surface);border:1px solid var(--border-light)}
+.philo-visual svg{width:100%;height:100%}
+
+/* ─── Stats Bar ─── */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:var(--space-16)}
+.stat-item{background:var(--surface);padding:var(--space-8) var(--space-6);text-align:center}
+.stat-item .num{font:700 clamp(28px,3vw,40px)/1 var(--font-display);letter-spacing:-.02em;color:var(--fg);margin-bottom:var(--space-1)}
+.stat-item .num .accent{color:var(--accent)}
+.stat-item .label{font:400 13px/1.4 var(--font-body);color:var(--muted);text-transform:none;letter-spacing:0;margin:0}
+
+/* ─── Capabilities ─── */
+.caps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-5)}
+.cap-card{background:var(--surface);border-radius:var(--radius-lg);padding:var(--space-8);border:1px solid var(--border-light);transition:all .35s var(--ease-out);position:relative}
+.cap-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.06);border-color:var(--border)}
+.cap-card::before{content:'';position:absolute;top:0;left:var(--space-8);right:var(--space-8);height:2px;background:var(--accent);transform:scaleX(0);transition:transform .35s var(--ease-out)}
+.cap-card:hover::before{transform:scaleX(1)}
+.cap-icon{width:44px;height:44px;border-radius:var(--radius-md);background:var(--accent-dim);display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-5)}
+.cap-icon svg{width:22px;height:22px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cap-card h4{font:600 16px/1.3 var(--font-display);margin-bottom:var(--space-2)}
+.cap-card p{font:400 14px/1.65 var(--font-body);color:var(--muted)}
+
+/* ─── Solutions ─── */
+.solutions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6)}
+.solution-card{background:var(--surface);border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-light);transition:all .35s var(--ease-out)}
+.solution-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.06);border-color:var(--border)}
+.solution-card .card-vis{height:220px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.solution-card .card-vis svg{width:65%;height:65%;opacity:.6}
+.solution-card:nth-child(1) .card-vis{background:linear-gradient(135deg,#0f1a10,#1a2a1a)}
+.solution-card:nth-child(2) .card-vis{background:linear-gradient(135deg,#1a1410,#2a1e14)}
+.solution-card:nth-child(3) .card-vis{background:linear-gradient(135deg,#0f1a18,#1a2a24)}
+.solution-card .card-body{padding:var(--space-6) var(--space-8) var(--space-8)}
+.solution-card .card-step{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--font-mono);letter-spacing:.1em;color:var(--accent);margin-bottom:var(--space-4)}
+.solution-card .card-step .step-circle{width:20px;height:20px;border-radius:50%;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;font:600 10px/1 var(--font-mono);color:var(--accent)}
+.solution-card h4{font:600 18px/1.3 var(--font-display);margin-bottom:var(--space-3)}
+.solution-card p{font:400 14px/1.65 var(--font-body);color:var(--muted)}
+
+/* ─── Project Tabs ─── */
+.project-tabs{display:flex;gap:var(--space-2);margin-bottom:var(--space-10);flex-wrap:wrap}
+.project-tabs button{font:500 13px/1 var(--font-body);padding:10px 20px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all var(--fast) var(--ease)}
+.project-tabs button:hover{border-color:var(--accent);color:var(--accent)}
+.project-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ─── Projects ─── */
+.project-panel{display:none}
+.project-panel.active{display:block}
+.project-grid{display:grid;grid-template-columns:3fr 2fr;gap:var(--space-6);margin-bottom:var(--space-6)}
+.project-gallery{display:grid;gap:4px;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);border:1px solid var(--border-light);padding:4px}
+.project-gallery img{width:100%;aspect-ratio:16/11;object-fit:contain;cursor:pointer;transition:opacity var(--fast) var(--ease);background:var(--bg);border-radius:var(--radius-sm)}
+.project-gallery img:hover{opacity:.85}
+.project-gallery .gallery-more{aspect-ratio:16/11;background:var(--bg);display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--font-mono);color:var(--muted);cursor:pointer}
+.project-gallery .gallery-more:hover{background:var(--border)}
+.project-info h3{font:600 22px/1.3 var(--font-display);margin-bottom:var(--space-3)}
+.project-info .project-meta{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-4)}
+.project-info .project-meta span{font:500 11px/1 var(--font-mono);color:var(--muted);background:var(--bg);padding:4px 12px;border-radius:999px;letter-spacing:.05em}
+.project-info p{font:400 15px/1.7 var(--font-body);color:var(--muted);margin-bottom:var(--space-4)}
+.project-highlights{list-style:none;display:flex;flex-direction:column;gap:var(--space-3)}
+.project-highlights li{font:400 14px/1.5 var(--font-body);color:var(--muted);padding-left:var(--space-5);position:relative}
+.project-highlights li::before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.6}
+
+.project-video{background:var(--deep);border-radius:var(--radius-lg);overflow:hidden;position:relative}
+.project-video video{width:100%;max-height:520px;object-fit:contain;display:block}
+
+/* Second case layout variant (project-grid reversed for alternating) */
+.project-grid-alt .project-grid{grid-template-columns:2fr 3fr}
+
+/* ─── Tech ─── */
+.tech-bg-pattern{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.025) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.tech-bg-glow{position:absolute;top:-20%;right:-10%;width:60%;height:80%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 5%,transparent),transparent 70%);pointer-events:none}
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6);position:relative}
+.tech-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:var(--space-8);transition:all .35s var(--ease-out);position:relative}
+.tech-card:hover{background:rgba(255,255,255,.06);transform:translateY(-4px);border-color:rgba(255,255,255,.1)}
+.tech-card .t-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:rgba(7,193,96,.1);display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-5)}
+.tech-card .t-icon svg{width:20px;height:20px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tech-card h4{font:600 17px/1.3 var(--font-display);color:#e8e4dc;margin-bottom:var(--space-3)}
+.tech-card p{font:400 14px/1.7 var(--font-body);color:rgba(255,255,255,.45)}
+.tech-quote{position:relative;text-align:center;max-width:680px;margin:var(--space-14) auto 0;padding:var(--space-10) 0 0;border-top:1px solid rgba(255,255,255,.06)}
+.tech-quote blockquote{font:400 18px/1.9 var(--font-body);color:rgba(255,255,255,.55);position:relative}
+.tech-quote blockquote::before{content:'"';position:absolute;top:-16px;left:-8px;font:700 56px/1 var(--font-display);color:rgba(7,193,96,.1)}
+.tech-quote .cite{font:400 13px/1 var(--font-body);color:rgba(255,255,255,.25);margin-top:var(--space-4)}
+
+/* ─── CTA ─── */
+.cta{text-align:center;padding:var(--space-20) 0}
+.cta h2{max-width:700px;margin:0 auto var(--space-4)}
+.cta .section-intro{margin:0 auto var(--space-10)}
+.cta-actions{display:flex;gap:var(--space-4);justify-content:center;flex-wrap:wrap}
+
+/* ─── Footer ─── */
+footer{background:var(--deep);color:rgba(255,255,255,.35);padding:var(--space-12) 0;border-top:1px solid rgba(255,255,255,.04)}
+footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-4)}
+footer .f-logo{font:600 16px/1 var(--font-display);color:rgba(255,255,255,.5);display:flex;align-items:center;gap:8px}
+footer .f-logo span{color:var(--accent)}
+footer .f-links{display:flex;gap:var(--space-6);list-style:none}
+footer .f-links a{font:400 13px/1 var(--font-body);color:rgba(255,255,255,.35);transition:color var(--fast) var(--ease)}
+footer .f-links a:hover{color:rgba(255,255,255,.6)}
+
+/* ─── Lightbox ─── */
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(8px)}
+.lightbox.open{display:flex}
+.lightbox img,.lightbox video{max-width:92vw;max-height:88vh;border-radius:var(--radius-md);box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.lightbox .lb-close{position:absolute;top:var(--space-6);right:var(--space-6);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background var(--fast) var(--ease)}
+.lightbox .lb-close:hover{background:rgba(255,255,255,.16)}
+
+/* ─── Reveal Animation ─── */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}
+.reveal-d2{transition-delay:.2s}
+.reveal-d3{transition-delay:.3s}
+.reveal-d4{transition-delay:.4s}
+
+/* ─── Responsive ─── */
+@media(max-width:1024px){
+  .caps-grid{grid-template-columns:repeat(2,1fr)}
+  .solutions-grid{grid-template-columns:1fr}
+  .tech-grid{grid-template-columns:1fr;max-width:500px;margin:0 auto}
+  .philo-layout{grid-template-columns:1fr;gap:var(--space-10)}
+  .philo-visual{aspect-ratio:16/9;max-width:500px}
+  .project-grid{grid-template-columns:1fr}
+  .project-gallery{grid-template-columns:repeat(3,1fr) !important}
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .container{padding:0 var(--space-5)}
+  nav .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:rgba(246,245,240,.98);backdrop-filter:blur(20px);padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--border);flex-direction:column;gap:0}
+  nav .nav-links.open{display:flex}
+  nav .nav-links a{padding:12px 16px;border-radius:var(--radius-sm)}
+  .nav-toggle{display:flex}
+  .section{padding:var(--space-16) 0}
+  .hero .container{padding:var(--space-12) var(--space-6)}
+  .hero h1 .t1{font-size:clamp(30px,9vw,48px)}
+  .hero h1 .t2{font-size:clamp(16px,4vw,22px)}
+  .hero-desc{font-size:15px}
+  .caps-grid{grid-template-columns:1fr}
+  .project-gallery{grid-template-columns:repeat(2,1fr) !important}
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .stats-bar .stat-item{padding:var(--space-6) var(--space-4)}
+  footer .container{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+  .container{padding:0 var(--space-4)}
+  .project-gallery{grid-template-columns:1fr 1fr !important}
+  .project-gallery img{aspect-ratio:4/3}
+  .section{padding:var(--space-12) 0}
+  .hero .container{padding:var(--space-10) var(--space-5)}
+  .hero-actions .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ Nav -->
+<nav id="nav">
+  <div class="container">
+     <a href="#" class="nav-logo"><img src="assets/logo.png" alt="创仕科技 Join·Zen" style="height:32px;width:auto;display:block">创仕科技 <span>Join·Zen</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#philosophy">理念</a></li>
+      <li><a href="#capabilities">能力</a></li>
+      <li><a href="#solutions">方案</a></li>
+      <li><a href="#projects">案例</a></li>
+      <li><a href="#tech">技术</a></li>
+      <li><a href="#cta">联系</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="scroll-progress" id="scrollProgress"></div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════ Hero -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="g-1"></div>
+    <div class="g-2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <!-- Flowing ribbon SVG background -->
+  <div class="hero-flow" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <defs>
+        <linearGradient id="ribbon1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#07c160" stop-opacity=".12"/><stop offset="100%" stop-color="#07c160" stop-opacity="0"/></linearGradient>
+        <linearGradient id="ribbon2" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#c97d4a" stop-opacity=".08"/><stop offset="100%" stop-color="#c97d4a" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 500 C 200 300, 400 600, 600 400 S 1000 200, 1440 350" stroke="url(#ribbon1)" stroke-width="2" opacity=".6"/>
+      <path d="M0 350 C 300 200, 500 550, 800 350 S 1100 150, 1440 250" stroke="url(#ribbon2)" stroke-width="1.5" opacity=".5"/>
+      <path d="M0 600 C 250 450, 450 750, 700 550 S 1050 400, 1440 520" stroke="url(#ribbon1)" stroke-width="1" opacity=".4"/>
+      <!-- Floating particles -->
+      <circle cx="300" cy="250" r="2" fill="#07c160" opacity=".3"/>
+      <circle cx="550" cy="180" r="1.5" fill="#07c160" opacity=".2"/>
+      <circle cx="800" cy="300" r="2.5" fill="#c97d4a" opacity=".2"/>
+      <circle cx="1050" cy="220" r="1.5" fill="#07c160" opacity=".25"/>
+      <circle cx="700" cy="400" r="2" fill="#c97d4a" opacity=".15"/>
+      <circle cx="1200" cy="280" r="2" fill="#07c160" opacity=".2"/>
+      <circle cx="200" cy="380" r="1.5" fill="#07c160" opacity=".15"/>
+      <circle cx="950" cy="350" r="1" fill="#c97d4a" opacity=".2"/>
+    </svg>
+  </div>
+  <div class="container">
+    <span class="hero-tag"><span>✦</span> 工作流审美 · 人文与技术的融合</span>
+    <h1>
+      <span class="t1">创新的<span class="accent">时代命题</span></span>
+      <span class="t2">当<span class="warm">人文的温度</span>与<span class="green">技术的力量</span>在每个人手中融合</span>
+    </h1>
+    <p class="hero-desc">
+      每个参与者都是创新者。<br>我们用 AI 定制化融合学校已有的系统、数据与积淀，<br>
+      让每个人用自己的方式重塑工作流，让创新成为日常。
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">查看案例 <span class="arrow">→</span></a>
+      <a href="#tech" class="btn btn-outline">技术底座</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="mouse"><div class="dot"></div></div>
+    <span>探索</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Philosophy -->
+<section class="section" id="philosophy">
+  <div class="container">
+    <div class="philo-layout">
+      <div class="philo-text">
+        <div class="label label-accent">理念</div>
+        <h2>工作流审美<br><span class="highlight">就是时代的创新</span></h2>
+        <p style="font:400 17px/1.7 var(--font-body);color:var(--muted);margin-bottom:var(--space-6)">
+          我们相信，真正的创新不在于推翻重来，而在于用 AI 连接学校多年来沉淀的系统、数据与资料，让每一个教育者——无论是教务管理者、科研带头人还是一线教师——都能用自己的方式定义工作流。
+        </p>
+        <p style="font:400 17px/1.7 var(--font-body);color:var(--muted);margin-bottom:var(--space-6)">
+          这就是"工作流审美"：融合已有资产，重塑日常流程，创新工作成果。不是效率的别名，而是在人文与技术的交汇处，让每个人的创造力被释放。
+        </p>
+        <div class="philo-quote">
+          每个参与者都是创新者。<br>
+          这是 <strong>时代的命题</strong>，也是 <strong>每个人的前景</strong>。
+        </div>
+      </div>
+      <div class="philo-visual reveal" style="display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--radius-lg);background:var(--bg-warm)">
+        <img src="assets/人文*技术.JPG" alt="人文与技术的融合" style="width:100%;height:100%;object-fit:cover">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Capabilities -->
+<section class="section" id="capabilities">
+  <div class="container">
+    <div class="label label-accent">核心能力</div>
+    <h2>四大能力，<span class="highlight">赋能创新</span></h2>
+    <p class="section-intro">从系统融合到流程再造，从教学创新到运维保障，我们提供完整的 AI 定制化能力栈。</p>
+    <div class="caps-grid">
+      <div class="cap-card reveal reveal-d1">
+        <div class="cap-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8"/>
+            <path d="M12 17v4"/>
+          </svg>
+        </div>
+        <h4>多源融合引擎</h4>
+        <p>连接学校已有的教务、科研、后勤、人事等各类系统与数据，构建统一智能底座，让数据流动而非孤立。</p>
+      </div>
+      <div class="cap-card reveal reveal-d2">
+        <div class="cap-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/>
+            <path d="M4.6 15a1.65 1.65 0 0 1-.33 1.82l-.06.06a2 2 0 1 0 2.83 2.83l.06-.06a1.65 1.65 0 0 1 1.82-.33"/>
+            <path d="M12 2v4"/>
+            <path d="M12 18v4"/>
+          </svg>
+        </div>
+        <h4>工作流自动化</h4>
+        <p>针对教务排课、科研申报、后勤报修等场景，用 AI 定制化流程替代繁琐重复操作，释放人的创造力。</p>
+      </div>
+      <div class="cap-card reveal reveal-d3">
+        <div class="cap-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <h4>教学智能化</h4>
+        <p>AI 辅助课程设计、学情分析、论文指导、智能问答，让教师将精力回归教学创新，让每个学生获得及时的学业支持。</p>
+      </div>
+      <div class="cap-card reveal reveal-d4">
+        <div class="cap-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M12 6v7"/>
+            <path d="M9 9l3-3 3 3"/>
+          </svg>
+        </div>
+        <h4>运维一体化</h4>
+        <p>基于多年容器底座与 GPU 调度管理经验，确保 AI 系统在高校环境中稳定高效运行，可持续迭代。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Solutions -->
+<section class="section section-light" id="solutions">
+  <div class="container">
+    <div class="label">解决方案</div>
+    <h2>从融合到创新，<span class="highlight">三步跨越</span></h2>
+    <p class="section-intro">尊重学校已有的投入与积淀，叠加 AI 智能层，让每个部门都能找到属于自己的创新路径。</p>
+    <div class="solutions-grid">
+      <div class="solution-card reveal reveal-d1">
+        <div class="card-vis" style="overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0">
+          <img src="assets/赋能已有资产.JPG" alt="赋能已有资产" style="width:100%;height:100%;object-fit:cover;object-position:center">
+        </div>
+        <div class="card-body">
+          <div class="card-step"><span class="step-circle">1</span> STEP 01</div>
+          <h4>赋能已有资产</h4>
+          <p>尊重学校多年来投入建设的各类系统与数据积累，不做推倒重来。通过 AI 融合引擎在现有基础上叠加智能层，让每个系统互联互通，旧系统焕发新活力。</p>
+        </div>
+      </div>
+      <div class="solution-card reveal reveal-d2">
+        <div class="card-vis" style="overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0">
+          <img src="assets/重塑工作流.JPG" alt="重塑工作流" style="width:100%;height:100%;object-fit:cover;object-position:center">
+        </div>
+        <div class="card-body">
+          <div class="card-step"><span class="step-circle">2</span> STEP 02</div>
+          <h4>重塑工作流程</h4>
+          <p>深入理解每个部门的业务流——排课、审批、报修、项目申报——用 AI 定制化重构流程中的瓶颈环节，让工作流转更智能、高效、人性化。</p>
+        </div>
+      </div>
+      <div class="solution-card reveal reveal-d3">
+        <div class="card-vis" style="overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0">
+          <img src="assets/创新工作成果.JPG" alt="创新工作成果" style="width:100%;height:100%;object-fit:cover;object-position:center">
+        </div>
+        <div class="card-body">
+          <div class="card-step"><span class="step-circle">3</span> STEP 03</div>
+          <h4>创新工作成果</h4>
+          <p>AI 不仅帮助完成工作，更能启发新的工作范式——智能论文资料助手、学情分析预警、科研趋势洞察——让每个部门的工作成果实现质变跃升。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Projects -->
+<section class="section" id="projects">
+  <div class="container">
+    <div class="label label-accent">真实案例</div>
+    <h2>从部门到学校，<span class="highlight">AI 在落地</span></h2>
+    <p class="section-intro">我们为不同学校、不同部门定制 AI 项目。点击分类查看已交付的真实案例。</p>
+
+    <!-- Tabs -->
+    <div class="project-tabs" id="projectTabs">
+      <button class="active" data-panel="all">全部案例</button>
+      <button data-panel="ai-colleague">AI 同事</button>
+      <button data-panel="one-letter">一信一事</button>
+      <button data-panel="smart-thesis">智能论文资料</button>
+      <button data-panel="learning-consultation">学情咨询系统</button>
+    </div>
+
+    <!-- ≡≡≡ ALL ≡≡≡ -->
+    <div class="project-panel active" data-panel="all">
+      <!-- Card 1: AI同事 -->
+      <div class="project-card" style="margin-bottom:var(--space-8)">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-gallery" style="grid-template-columns:repeat(3,1fr)">
+            <img src="assets/ai-colleague/I1.png" alt="AI同事 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I2.png" alt="AI同事 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I2.5.png" alt="AI同事 3" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I3.png" alt="AI同事 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I4.png" alt="AI同事 5" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I5.png" alt="AI同事 6" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+          <div class="project-info">
+            <div class="project-meta"><span>AI 助手</span><span>教务处</span><span>多校部署</span></div>
+            <h3>AI 同事 — 教师智能工作台</h3>
+            <p>为教职员工打造的可定制的 AI 工作伴侣，融合日常行政工作、教务管理与教学资源，提供智能工作流程协助，对日常事务处理、行政办公、数据查询、智能排课辅助、学生学业分析等一站式服务。教职工不再是信息孤岛中的孤军奋战，而是拥有一位 7×24 的 AI 同事。</p>
+            <ul class="project-highlights">
+              <li>融合教务、人事、教学资源等多源数据</li>
+              <li>自然语言交互，零学习成本</li>
+              <li>覆盖日常行政、教务、教学全场景</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: 一信一事 -->
+      <div class="project-card" style="margin-bottom:var(--space-8)">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-info">
+            <div class="project-meta"><span>公文流转</span><span>校办 / 部门</span><span>全流程在线</span></div>
+            <h3>一信一事 — 高校公文智能流转平台</h3>
+            <p>通过 AI 技术为相关主管部门智能化分拣学生、教职工来信，精准转发给相关部门和人员，提醒和追踪处理进度和处理反馈。智能总结相同性质的问题，自动形成工作流程改进的建议方案。提供从领导到办事人员的个性大屏显示。</p>
+            <ul class="project-highlights">
+              <li>AI 智能分拣来信，精准转发到人</li>
+              <li>全程追踪处理进度与反馈闭环</li>
+              <li>智能总结同类问题，自动改进流程</li>
+              <li>从领导到办事人员的个性化大屏</li>
+            </ul>
+          </div>
+          <div class="project-gallery" style="grid-template-columns:repeat(2,1fr)">
+            <img src="assets/one-letter-one-matter/图片 1.jpg" alt="一信一事 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 2.jpg" alt="一信一事 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 4.jpg" alt="一信一事 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 5.jpg" alt="一信一事 5" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: 智能论文资料 -->
+      <div class="project-card" style="margin-bottom:var(--space-8)">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-gallery" style="grid-template-columns:repeat(3,1fr)">
+            <img src="assets/smart-thesis/P1.png" alt="智能论文资料 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P2.png" alt="智能论文资料 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P4.png" alt="智能论文资料 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P5.png" alt="智能论文资料 5" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P6.png" alt="智能论文资料 6" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P7.png" alt="智能论文资料 7" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+          <div class="project-info">
+            <div class="project-meta"><span>学术研究</span><span>图书馆 / 科研处</span><span>AI 辅助</span></div>
+            <h3>智能论文资料 — 学术研究 AI 助手</h3>
+            <p>智能化根据老师和学生个性化研究方向，每天收集全球相关论文、前沿预印资料和新闻资料，智能化提炼成每天的报告，多文献综合分析、文献观点提炼，智能化对相关资料进行学习问答。极大的提升学习和科研效率。</p>
+            <ul class="project-highlights">
+              <li>每日自动追踪全球论文、预印本与新闻</li>
+              <li>AI 提炼每日报告，多文献综合分析</li>
+              <li>文献观点提炼，智能学习问答</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: 学情咨询系统 -->
+      <div class="project-card">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-info">
+            <div class="project-meta"><span>学情分析</span><span>学生处 / 教务处</span><span>AI 预测</span></div>
+            <h3>学情咨询系统 — 学生学业智能预警与咨询</h3>
+            <p>融合教务成绩、课堂考勤、学生行为数据，AI 构建学业画像，实现早期预警、个性化学业咨询、课程推荐。变"事后补救"为"事前预警"。</p>
+            <ul class="project-highlights">
+              <li>多维度学业画像：成绩趋势 + 行为特征 + 心理状态</li>
+              <li>AI 会话咨询，7×24 为学生提供学业支持</li>
+            </ul>
+          </div>
+          <div class="project-video">
+            <video src="assets/learning-consultation.mp4" controls preload="metadata" style="width:100%;max-height:420px;object-fit:contain"></video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ≡≡≡ AI同事 ≡≡≡ -->
+    <div class="project-panel" data-panel="ai-colleague">
+      <div class="project-card">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-gallery" style="grid-template-columns:repeat(3,1fr)">
+            <img src="assets/ai-colleague/I1.png" alt="AI同事 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I2.png" alt="AI同事 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I2.5.png" alt="AI同事 3" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I3.png" alt="AI同事 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I4.png" alt="AI同事 5" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/ai-colleague/I5.png" alt="AI同事 6" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+          <div class="project-info">
+            <div class="project-meta"><span>AI 助手</span><span>教务处</span><span>多校部署</span></div>
+            <h3>AI 同事 — 教师智能工作台</h3>
+            <p>为教职员工打造的可定制的 AI 工作伴侣，融合日常行政工作、教务管理与教学资源，提供智能工作流程协助，对日常事务处理、行政办公、数据查询、智能排课辅助、学生学业分析等一站式服务。教职工不再是信息孤岛中的孤军奋战，而是拥有一位 7×24 的 AI 同事。</p>
+            <ul class="project-highlights">
+              <li>融合多个高校业务系统</li>
+              <li>自然语言交互，零学习成本</li>
+              <li>覆盖日常行政、教务、教学全场景</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ≡≡≡ 一信一事 ≡≡≡ -->
+    <div class="project-panel" data-panel="one-letter">
+      <div class="project-card">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-info">
+            <div class="project-meta"><span>公文流转</span><span>校办 / 部门</span><span>全流程在线</span></div>
+            <h3>一信一事 — 高校公文智能流转平台</h3>
+            <p>通过 AI 技术为相关主管部门智能化分拣学生、教职工来信，精准转发给相关部门和人员，提醒和追踪处理进度和处理反馈。智能总结相同性质的问题，自动形成工作流程改进的建议方案。提供从领导到办事人员的个性大屏显示。</p>
+            <ul class="project-highlights">
+              <li>AI 智能分拣来信，精准转发到人</li>
+              <li>全程追踪处理进度与反馈闭环</li>
+              <li>智能总结同类问题，自动改进流程</li>
+              <li>从领导到办事人员的个性化大屏</li>
+            </ul>
+          </div>
+          <div class="project-gallery" style="grid-template-columns:repeat(2,1fr)">
+            <img src="assets/one-letter-one-matter/图片 1.jpg" alt="一信一事 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 2.jpg" alt="一信一事 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 4.jpg" alt="一信一事 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/one-letter-one-matter/图片 5.jpg" alt="一信一事 5" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ≡≡≡ 智能论文资料 ≡≡≡ -->
+    <div class="project-panel" data-panel="smart-thesis">
+      <div class="project-card">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-gallery" style="grid-template-columns:repeat(3,1fr)">
+            <img src="assets/smart-thesis/P1.png" alt="智能论文资料 1" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P2.png" alt="智能论文资料 2" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P4.png" alt="智能论文资料 4" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P5.png" alt="智能论文资料 5" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P6.png" alt="智能论文资料 6" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="assets/smart-thesis/P7.png" alt="智能论文资料 7" loading="lazy" onclick="openLightbox(this.src)">
+          </div>
+          <div class="project-info">
+            <div class="project-meta"><span>学术研究</span><span>图书馆 / 科研处</span><span>AI 辅助</span></div>
+            <h3>智能论文资料 — 学术研究 AI 助手</h3>
+            <p>智能化根据老师和学生个性化研究方向，每天收集全球相关论文、前沿预印资料和新闻资料，智能化提炼成每天的报告，多文献综合分析、文献观点提炼，智能化对相关资料进行学习问答。极大的提升学习和科研效率。</p>
+            <ul class="project-highlights">
+              <li>每日自动追踪全球论文、预印本与新闻</li>
+              <li>AI 提炼每日报告，多文献综合分析</li>
+              <li>文献观点提炼，智能学习问答</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ≡≡≡ 学情咨询 ≡≡≡ -->
+    <div class="project-panel" data-panel="learning-consultation">
+      <div class="project-card">
+        <div class="project-grid" style="margin-bottom:0">
+          <div class="project-video">
+            <video src="assets/learning-consultation.mp4" controls preload="metadata" style="width:100%;max-height:420px;object-fit:contain"></video>
+          </div>
+          <div class="project-info">
+            <div class="project-meta"><span>学情分析</span><span>学生处 / 教务处</span><span>AI 预测</span></div>
+            <h3>学情咨询系统 — 学生学业智能预警与咨询</h3>
+            <p>系统从教务系统获取成绩数据，从考勤系统获取出勤记录，从心理咨询中心获取行为特征。AI 融合这些数据进行建模，预测学生学业风险，并主动推送预警给辅导员。学生也可通过对话界面进行学业咨询。</p>
+            <ul class="project-highlights">
+              <li>多维度学业画像：成绩趋势 + 行为特征 + 心理状态</li>
+              <li>早期预警，提前识别学业风险</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Tech -->
+<section class="section section-dark" id="tech">
+  <div class="tech-bg-pattern"></div>
+  <div class="tech-bg-glow"></div>
+  <div class="container" style="position:relative">
+    <div class="label">技术底座</div>
+    <h2 style="color:#e8e4dc">多年沉淀，<span class="highlight">厚积薄发</span></h2>
+    <p class="section-intro" style="color:rgba(255,255,255,.45)">我们的底气来自于多年为高校提供信息化服务的工程实践——从基础设施到上层应用，全栈自研。</p>
+    <div class="tech-grid">
+      <div class="tech-card reveal reveal-d1">
+        <div class="t-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/><path d="M4 9h16"/><path d="M4 15h16"/></svg>
+        </div>
+        <h4>容器底座 · Kubernetes</h4>
+        <p>基于 Kubernetes 的容器化部署体系，弹性伸缩、灰度发布、故障自愈。多年生产环境验证，支撑高校各类应用的稳定运行。</p>
+      </div>
+      <div class="tech-card reveal reveal-d2">
+        <div class="t-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v7"/><path d="M9 9l3-3 3 3"/></svg>
+        </div>
+        <h4>GPU 调度与管理</h4>
+        <p>自研 GPU 资源调度框架，支持多卡共享、任务队列、资源隔离。让学校有限的 GPU 算力得到最大化利用，降低 AI 应用门槛。</p>
+      </div>
+      <div class="tech-card reveal reveal-d3">
+        <div class="t-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4"/><path d="M12 19v4"/><path d="M4.22 4.22l2.83 2.83"/><path d="M16.95 16.95l2.83 2.83"/><path d="M1 12h4"/><path d="M19 12h4"/><path d="M4.22 19.78l2.83-2.83"/><path d="M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+        <h4>高校运维 · 深耕多年</h4>
+        <p>理解高校信息化的特殊性——多系统并存、数据标准不一、运维人员有限。我们的平台设计从一开始就为这个环境优化：轻量、易维护、渐进式交付。</p>
+      </div>
+    </div>
+    <div class="tech-quote reveal">
+      <blockquote>
+        我们不做最大的平台，只做最懂高校的 AI 定制化团队。
+        从容器底座到业务场景，每一层都有多年的工程实践支撑。
+      </blockquote>
+      <div class="cite">—— 创仕科技 · 工程团队</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ CTA -->
+<section class="section" id="cta">
+  <div class="container">
+    <div class="cta">
+      <div class="label label-accent">开启对话</div>
+      <h2>让 AI 成为我们共同<br><span class="highlight">创新的起点</span></h2>
+      <p class="section-intro">每个部门都有自己的工作流，每个工作流都值得被 AI 重新想象。<br>告诉我们你的场景，我们一起找到创新的路径。</p>
+      <div class="cta-actions">
+        <a href="mailto:hello@liuxing.ai" class="btn btn-primary">预约方案沟通 <span class="arrow">→</span></a>
+        <a href="#projects" class="btn btn-outline">查看更多案例</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ Footer -->
+<footer>
+  <div class="container">
+    <div class="f-logo"><img src="assets/logo.png" alt="创仕科技 Join·Zen" style="height:28px;width:auto">创仕科技 <span>Join·Zen</span></div>
+    <ul class="f-links">
+      <li><a href="#philosophy">理念</a></li>
+      <li><a href="#capabilities">能力</a></li>
+      <li><a href="#solutions">方案</a></li>
+      <li><a href="#projects">案例</a></li>
+      <li><a href="#tech">技术</a></li>
+    </ul>
+    <span style="font:400 12px/1 var(--font-body);color:rgba(255,255,255,.2)">© 2026 创仕科技 · 为高校定制 AI 工作流</span>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════ Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lb-close" onclick="closeLightbox(event)">✕</button>
+  <img id="lbImage" src="" alt="" style="display:none">
+  <video id="lbVideo" src="" controls style="display:none"></video>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ Scripts -->
+<script>
+(function(){
+  'use strict';
+
+  // --- Lightbox ---
+  window.openLightbox = function(src){
+    var lb = document.getElementById('lightbox');
+    var img = document.getElementById('lbImage');
+    var vid = document.getElementById('lbVideo');
+    img.style.display = 'none';
+    vid.style.display = 'none';
+    vid.pause();
+    if(src.match(/\.mp4$/i)){ vid.src = src; vid.style.display = 'block'; vid.load(); vid.play(); }
+    else { img.src = src; img.style.display = 'block'; }
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  window.closeLightbox = function(e){
+    if(e) e.stopPropagation();
+    var lb = document.getElementById('lightbox');
+    var vid = document.getElementById('lbVideo');
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    vid.pause();
+    vid.currentTime = 0;
+  };
+
+  // --- Scroll Reveal ---
+  var revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function(el){ revealObserver.observe(el); });
+
+  // --- Nav active link ---
+  var sections = document.querySelectorAll('section[id]');
+  var navLinks = document.querySelectorAll('.nav-links a');
+  var navObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var id = e.target.getAttribute('id');
+        navLinks.forEach(function(l){ l.classList.remove('active'); });
+        var match = document.querySelector('.nav-links a[href="#' + id + '"]');
+        if(match) match.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  sections.forEach(function(s){ navObserver.observe(s); });
+
+  // --- Scroll Progress ---
+  var progressBar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', function(){
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+    document.getElementById('nav').classList.toggle('scrolled', scrollTop > 10);
+  }, { passive: true });
+
+  // --- Mobile Nav Toggle ---
+  var navToggle = document.getElementById('navToggle');
+  var navList = document.getElementById('navLinks');
+  if(navToggle){
+    navToggle.addEventListener('click', function(){ navList.classList.toggle('open'); });
+  }
+  navList.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ navList.classList.remove('open'); });
+  });
+
+  // --- Project Tabs ---
+  var tabBtns = document.querySelectorAll('.project-tabs button');
+  var panels = document.querySelectorAll('.project-panel');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var panelId = btn.getAttribute('data-panel');
+      tabBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      panels.forEach(function(p){ p.classList.remove('active'); });
+      var target = document.querySelector('.project-panel[data-panel="' + panelId + '"]');
+      if(target) target.classList.add('active');
+      // Scroll to projects if not already visible
+      document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
